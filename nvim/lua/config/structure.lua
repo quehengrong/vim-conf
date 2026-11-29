@@ -2,10 +2,17 @@ local M = {}
 local types = { struct_specifier = true, class_specifier = true, union_specifier = true }
 local function c_family() return vim.bo.filetype == 'c' or vim.bo.filetype == 'cpp' end
 local function tree()
-  if vim.b.neo_bigfile then vim.notify('Structure parsing disabled for large file'); return end
+  local buf = vim.api.nvim_get_current_buf()
+  -- VS Code does not load terminal autocmds; include unsaved buffers too.
+  local lines = vim.api.nvim_buf_line_count(buf)
+  local bytes = vim.api.nvim_buf_get_offset(buf, lines)
+  if vim.b.neo_bigfile or lines > 20000 or bytes > 1024 * 1024 then
+    vim.notify('Structure parsing disabled for large file'); return
+  end
   local ok, parser = pcall(vim.treesitter.get_parser, 0)
   if not ok or not parser then vim.notify('Parser missing; run :NeoParsersInstall or use gs', vim.log.levels.WARN); return end
-  local parsed = parser:parse()
+  local success, parsed = pcall(parser.parse, parser)
+  if not success or not parsed then vim.notify('Unable to parse buffer', vim.log.levels.WARN); return end
   return parsed[1] and parsed[1]:root()
 end
 local function is_kind(node, kind, lambda)
@@ -79,10 +86,18 @@ function M.select(object)
   vim.api.nvim_win_set_cursor(0, { er + 1, ec })
 end
 function M.move(kind, at_end, forward)
+  local origin = vim.api.nvim_win_get_cursor(0)
+  local vscode_jump = vim.g.vscode and vim.fn.mode(1) == 'n'
   if not c_family() then
     if not tree() then return end
     local method = 'goto_' .. (forward and 'next' or 'previous') .. '_' .. (at_end and 'end' or 'start')
-    return require('nvim-treesitter-textobjects.move')[method]('@' .. kind .. '.outer', 'textobjects')
+    require('nvim-treesitter-textobjects.move')[method]('@' .. kind .. '.outer', 'textobjects')
+    if vscode_jump then
+      local target = vim.api.nvim_win_get_cursor(0)
+      vim.api.nvim_win_set_cursor(0, origin)
+      if not vim.deep_equal(origin, target) then require('config.vscode').jump(origin, target) end
+    end
+    return
   end
   local points = {}
   for _, entry in ipairs(M.ranges(kind, false)) do
@@ -100,6 +115,10 @@ function M.move(kind, at_end, forward)
   local count = vim.v.count1
   local target = forward and eligible[count] or eligible[#eligible - count + 1]
   if not target then vim.notify('No ' .. (forward and 'next ' or 'previous ') .. kind); return end
+  if vscode_jump then
+    require('config.vscode').jump(origin, { target[1] + 1, target[2] })
+    return
+  end
   vim.cmd.normal({ args = { "m'" }, bang = true })
   vim.api.nvim_win_set_cursor(0, { target[1] + 1, target[2] })
 end

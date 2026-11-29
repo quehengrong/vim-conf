@@ -1,0 +1,26 @@
+{
+  "lazy.nvim": {
+    "branch": "main",
+    "commit": "306a05526ada86a7b30af95c5cc81ffba93fef97"
+  },
+  "vim-surround": {
+    "branch": "master",
+    "commit": "3d188ed2113431cf8dac77be61b842acb64433d9"
+  },
+  "vim-repeat": {
+    "branch": "master",
+    "commit": "65846025c15494983dafe5e3b46c8f88ab2e9635"
+  },
+  "vim-easy-align": {
+    "branch": "master",
+    "commit": "9815a55dbcd817784458df7a18acacc6f82b1241"
+  },
+  "nvim-treesitter": {
+    "branch": "main",
+    "commit": "52773f0d13a0c11d0c3ef33c14ab6ecc1c17148b"
+  },
+  "nvim-treesitter-textobjects": {
+    "branch": "main",
+    "commit": "5c7b0263797dfd1bd6202f2b219f3b53a80b2187"
+  }
+}

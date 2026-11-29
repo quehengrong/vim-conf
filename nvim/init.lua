@@ -1,6 +1,10 @@
 vim.g.mapleader = ' '
 vim.g.maplocalleader = ' '
-require('config.options')
+if not vim.g.vscode then require('config.options') end
 require('config.lazy')
-require('config.autocmds')
-require('config.keymaps')
+if vim.g.vscode then
+  require('config.vscode')
+else
+  require('config.autocmds')
+  require('config.keymaps')
+end

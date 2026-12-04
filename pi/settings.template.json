@@ -1,0 +1,18 @@
+{
+  "packages": [
+    "npm:pi-mcp-adapter",
+    "npm:pi-subagents",
+    "npm:pi-web-access",
+    "npm:billion-context-pi",
+    "npm:@juicesharp/rpiv-ask-user-question",
+    "npm:pi-interactive-shell",
+    "npm:@ff-labs/pi-fff",
+    "npm:@narumitw/pi-plan-mode",
+    "npm:@juicesharp/rpiv-todo",
+    "npm:pi-btw",
+    "npm:@narumitw/pi-statusline"
+  ],
+  "extensions": [
+    "-builtin:mcp"
+  ]
+}

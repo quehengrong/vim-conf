@@ -28,9 +28,9 @@ if [[ $mode != --skip-packages && $mode != --plugins-only ]]; then
     SUDO=()
     if [[ $(id -u) != 0 ]]; then SUDO=(sudo); fi
     "${SUDO[@]}" apt-get update
-    "${SUDO[@]}" apt-get install -y zsh git ca-certificates fzf autojump lsd bat
+    "${SUDO[@]}" apt-get install -y zsh git ca-certificates file fzf autojump lsd bat chafa poppler-utils
   else
-    echo 'Install zsh, git, fzf, autojump, lsd and bat using your package manager, then rerun with --skip-packages.' >&2
+    echo 'Install zsh, git, file, fzf, autojump, lsd, bat, chafa and Poppler using your package manager, then rerun with --skip-packages.' >&2
     echo 'On macOS install Homebrew first: https://brew.sh' >&2
     exit 1
   fi

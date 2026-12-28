@@ -3,6 +3,8 @@ brew "fzf"
 brew "autojump"
 brew "lsd"
 brew "bat"
+brew "chafa"
+brew "poppler"
 
 if OS.mac?
   cask "font-meslo-lg-nerd-font"

@@ -15,7 +15,7 @@ exec zsh
 
 已有仓库时先确认没有未提交修改，再 `git fetch origin`、`git switch zsh`、`git pull --ff-only`，之后执行安装脚本。不要在其他配置分支的工作目录上强行切分支；需要同时使用 Neovim 分支时，请为 zsh 单独 clone 或建立 worktree。
 
-脚本通过 Brewfile 或 apt 安装 fzf、autojump、lsd、bat；apt 还会安装 zsh。macOS 使用系统 zsh。Oh My Zsh、自动建议、fzf-tab 和语法高亮插件由 Git 安装，首次安装使用脚本中固定的提交，已有安装保持原样。安装中断可重新运行。apt 可能要求 sudo 密码；较旧的发行版如无 lsd 包，请自行安装依赖，再用 `bash zsh/install.sh --skip-packages`。
+脚本通过 Brewfile 或 apt 安装 fzf、autojump、lsd、bat、chafa、poppler；apt 还会安装 zsh。macOS 使用系统 zsh。Oh My Zsh、自动建议、fzf-tab 和语法高亮插件由 Git 安装，首次安装使用脚本中固定的提交，已有安装保持原样。安装中断可重新运行。apt 可能要求 sudo 密码；较旧的发行版如无 lsd 包，请自行安装依赖，再用 `bash zsh/install.sh --skip-packages`。
 
 macOS 自动安装 Meslo Nerd Font，仍需在终端设置中选中它。Linux 请在运行终端的机器上安装并选用任意 Nerd Font（SSH 场景也是本地终端）。可选：运行 `chsh -s "$(command -v zsh)"` 改默认 shell，然后重新登录；安装脚本不会修改默认 shell。
 
@@ -50,7 +50,7 @@ fzf 优先用官方 `fzf --zsh`，旧版本加载发行版的 shell 集成文件
 
 - `.zshrc`：通用交互配置。
 - `interactive.zsh`：五项增强、插件加载顺序与快捷键，可单独接入已有配置。
-- `preview.sh`：文件或目录预览，处理带空格及特殊字符的路径。
+- `preview.sh`：文本、目录、图片及 PDF 首页预览，处理带空格及特殊字符的路径。
 - `themes/lcars.zsh-theme`：当前生效主题；显式加载 zsh/datetime，保证计时变量可用。
 - `install.sh`：安装依赖、自动备份和建立绝对路径软链接。
 - `Brewfile`：Homebrew 依赖清单。
@@ -94,3 +94,24 @@ source "$HOME/vim-conf/zsh/interactive.zsh"
 需要在这之前完成 Oh My Zsh（或 compinit）和 fzf 初始化；删除或注释原来单独加载自动建议/语法高亮的语句，由本模块按 fzf-tab → 自动建议 → 语法高亮的顺序加载。语法高亮保持为最后一个插件。本模块会设置 Ctrl-T 预览选项；自定义这些选项可放在 source 后面。
 
 加载顺序依据 [fzf-tab 说明](https://github.com/Aloxaf/fzf-tab#install) 与 [语法高亮安装说明](https://github.com/zsh-users/zsh-syntax-highlighting/blob/master/INSTALL.md)。
+
+## Ctrl-T 图片与 PDF 预览
+
+在 iTerm2 中直接按 `Ctrl-T` 搜索文件，选中图片时右侧显示图片，选中 PDF 时显示第一页。`Ctrl-/` 隐藏或显示预览，回车仍然是将所选路径插入命令行。保留原有 bat 文本预览和目录预览，无需启动额外文件管理器。
+
+已有安装更新后，在 macOS 执行：
+
+```bash
+brew install chafa poppler
+source ~/.zshrc
+```
+
+Debian/Ubuntu 对应 `sudo apt-get install chafa poppler-utils`。新机器运行安装脚本即可安装这些依赖。
+
+- iTerm2 优先使用自带的 imgcat 显示原图，找不到时使用 Chafa 的 iTerm2 原生协议；尺寸跟随 fzf 预览窗格。Chafa 渲染时动画仅显示静态帧。
+- PDF 用 Poppler 渲染第一页，长边最多 1600 像素。缩略图缓存位于 `${XDG_CACHE_HOME:-~/.cache}/vim-conf-zsh/previews/`，按原路径及文件大小、修改时间等元数据生成缓存键；原文件元数据变化后重新生成。缓存留在本机，不入库，需要时可删除该目录释放空间。
+- 普通终端、tmux 或 Zellij 内默认降级为字符画，避免未配置图形透传时显示异常。要看原生图片，请先在 iTerm2 的普通标签页使用。
+- 缺少图像渲染依赖时显示文件信息；PDF 无法转图时尽可能提取第一页文字。加密、损坏或不受支持的文件可能无法预览。
+- 保留 `TERM_PROGRAM` 等终端环境变量，iTerm2 原生模式检测使用 `TERM_PROGRAM=iTerm.app`。
+
+实现参照 [fzf 图片预览示例](https://github.com/junegunn/fzf/blob/master/bin/fzf-preview.sh)、[Chafa 输出格式](https://hpjansson.org/chafa/man/) 与 [iTerm2 图片协议](https://iterm2.com/documentation-images.html)。

@@ -81,9 +81,7 @@ if (( $+commands[fzf] )); then
 fi
 unset _brew _fzf_init _fzf_dirs _fzf_dir
 
-# Load after widgets from Oh My Zsh and fzf have been installed.
-[[ -r $ZSH/custom/plugins/zsh-autosuggestions/zsh-autosuggestions.zsh ]] &&
-  source "$ZSH/custom/plugins/zsh-autosuggestions/zsh-autosuggestions.zsh"
-
 [[ -r $HOME/.zshrc.local ]] && source "$HOME/.zshrc.local"
+# Resolve the actual file behind ~/.zshrc's symlink.
+source "${${(%):-%x}:A:h}/interactive.zsh"
 true

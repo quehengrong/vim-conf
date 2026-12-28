@@ -1,6 +1,6 @@
 # 可迁移的 Zsh 配置
 
-从当前机器实际生效的配置整理：LCARS 主题、Oh My Zsh 的 git/autojump、zsh-autosuggestions、lsd 别名、十万条共享历史和 fzf。支持 macOS（Homebrew）及 Debian/Ubuntu（apt）；其他 Linux 可自行装依赖后运行 `--skip-packages`。
+从当前机器实际生效的配置整理：LCARS 主题、Oh My Zsh 的 git/autojump、zsh-autosuggestions、lsd 别名、十万条共享历史、fzf-tab 补全、语法高亮及 fzf 文件预览。支持 macOS（Homebrew）及 Debian/Ubuntu（apt）；其他 Linux 可自行装依赖后运行 `--skip-packages`。
 
 ## 新机器恢复
 
@@ -15,7 +15,7 @@ exec zsh
 
 已有仓库时先确认没有未提交修改，再 `git fetch origin`、`git switch zsh`、`git pull --ff-only`，之后执行安装脚本。不要在其他配置分支的工作目录上强行切分支；需要同时使用 Neovim 分支时，请为 zsh 单独 clone 或建立 worktree。
 
-脚本通过 Brewfile 或 apt 安装 fzf、autojump、lsd；apt 还会安装 zsh。macOS 使用系统 zsh。Oh My Zsh 和自动建议插件由 Git 安装，首次安装使用脚本中固定的提交，已有安装保持原样。安装中断可重新运行。apt 可能要求 sudo 密码；较旧的发行版如无 lsd 包，请自行安装依赖，再用 `bash zsh/install.sh --skip-packages`。
+脚本通过 Brewfile 或 apt 安装 fzf、autojump、lsd、bat；apt 还会安装 zsh。macOS 使用系统 zsh。Oh My Zsh、自动建议、fzf-tab 和语法高亮插件由 Git 安装，首次安装使用脚本中固定的提交，已有安装保持原样。安装中断可重新运行。apt 可能要求 sudo 密码；较旧的发行版如无 lsd 包，请自行安装依赖，再用 `bash zsh/install.sh --skip-packages`。
 
 macOS 自动安装 Meslo Nerd Font，仍需在终端设置中选中它。Linux 请在运行终端的机器上安装并选用任意 Nerd Font（SSH 场景也是本地终端）。可选：运行 `chsh -s "$(command -v zsh)"` 改默认 shell，然后重新登录；安装脚本不会修改默认 shell。
 
@@ -25,15 +25,19 @@ macOS 自动安装 Meslo Nerd Font，仍需在终端设置中选中它。Linux �
 bash zsh/install.sh --skip-packages
 ```
 
-此选项仅跳过系统包安装，仍会下载尚未安装的 Oh My Zsh 和自动建议插件。
+此选项仅跳过系统包安装，仍会下载尚未安装的 Oh My Zsh 和三个插件。
 
 ## 内容与操作
 
 - LCARS：彩色目录、Git 状态、时钟和命令耗时，保留本机主题文件和作者署名。
 - `j 关键词`：autojump 跳转曾访问的目录。
 - 自动建议：输入历史命令前缀，按右方向键接受建议。
+- 语法高亮：输入过程中标识命令、参数与字符串，帮助发现拼写错误。
+- Tab：fzf-tab 模糊选择补全项，适用于路径、Git 分支等；`cd` 的候选目录可预览内容。
+- ↑ / ↓：按当前输入前缀查找历史，兼容两种常见终端方向键序列。
+- `Ctrl-X Ctrl-E`：用 `$EDITOR` 编辑当前长命令，保存退出后回填命令行，按回车执行。
 - `ls` / `ll` / `la` / `lla` / `lt`：lsd；缺少 lsd 时列表别名退回系统 ls。
-- `Ctrl-R` 搜历史、`Ctrl-T` 找文件、`Alt-C` 找目录；历史搜索里 `Ctrl-/` 展开预览。
+- `Ctrl-R` 搜历史、`Ctrl-T` 找文件、`Alt-C` 找目录；历史搜索里 `Ctrl-/` 展开预览。`Ctrl-T` 文件搜索默认显示右侧预览，同样用 `Ctrl-/` 切换。文件优先用 bat 高亮（Debian/Ubuntu 的 batcat 也支持），最多显示 200 行，目录最多显示 80 行；缺少 bat 时退回文本预览。
 - 支持 pbcopy / Wayland wl-copy / X11 xclip 时，历史搜索 `Ctrl-Y` 复制。Linux 可自行安装 wl-clipboard 或 xclip。
 - 保留 100000 条历史、多终端共享、去重；空格开头的命令不写入历史。历史文件本身不入库。
 - 有 nvim 时 `vim` 指向 nvim，否则沿用 vim；本安装不安装或覆盖编辑器配置。
@@ -45,13 +49,15 @@ fzf 优先用官方 `fzf --zsh`，旧版本加载发行版的 shell 集成文件
 ## 文件与边界
 
 - `.zshrc`：通用交互配置。
+- `interactive.zsh`：五项增强、插件加载顺序与快捷键，可单独接入已有配置。
+- `preview.sh`：文件或目录预览，处理带空格及特殊字符的路径。
 - `themes/lcars.zsh-theme`：当前生效主题；显式加载 zsh/datetime，保证计时变量可用。
 - `install.sh`：安装依赖、自动备份和建立绝对路径软链接。
 - `Brewfile`：Homebrew 依赖清单。
 
 不包含 API、密钥、HTTP/SOCKS 代理、代理服务、网关 env、历史、凭据、OrbStack 等本机应用初始化；也不迁移原 `.zprofile`。旧 Powerlevel10k 配置未在当前机器启用，因此不作为恢复默认项。
 
-`~/.zshrc.local` 最后加载，不由脚本生成、不入库。可以放置本机 PATH、工具初始化或个人覆盖。自定义 `ZDOTDIR` 的环境不受本安装脚本支持，脚本会直接提示退出。
+`~/.zshrc.local` 在通用设置之后、交互增强之前加载，不由脚本生成、不入库。可以放置本机 PATH、工具初始化或个人覆盖。自定义 `ZDOTDIR` 的环境不受本安装脚本支持，脚本会直接提示退出。
 
 ## 备份、更新和恢复
 
@@ -66,7 +72,25 @@ fzf 优先用官方 `fzf --zsh`，旧版本加载发行版的 shell 集成文件
 ```bash
 zsh -n zsh/.zshrc
 bash -n zsh/install.sh
-zsh -ic 'print -r -- "theme=$ZSH_THEME plugins=$plugins"; whence -w _zsh_autosuggest_start fzf-history-widget; alias ll; print -r -- "$HISTSIZE/$SAVEHIST"'
+zsh -ic 'print -r -- "theme=$ZSH_THEME plugins=$plugins"; whence -w _zsh_autosuggest_start fzf-history-widget fzf-tab-complete _zsh_highlight; alias ll; print -r -- "$HISTSIZE/$SAVEHIST"'
 ```
 
-另开交互终端，检查主题、建议、`j`、`Ctrl-R` / `Ctrl-T` / `Alt-C`。无图形环境时没有剪贴板快捷键属于正常降级。
+另开交互终端，检查主题、建议、`j`、Tab 补全、方向键前缀搜索、`Ctrl-X Ctrl-E`、`Ctrl-R` / `Ctrl-T` / `Alt-C`。重复 `source ~/.zshrc` 后检查 Tab 仍然工作。无图形环境时没有剪贴板快捷键属于正常降级。
+
+## 接入已有配置
+
+希望保留现有 `.zshrc` 时，先安装 bat，再运行以下命令（只安装 Git 插件，不替换配置，不安装系统包）：
+
+```bash
+bash zsh/install.sh --plugins-only
+```
+
+在已有 `.zshrc` 最后添加下面一行，将路径改为实际仓库路径：
+
+```zsh
+source "$HOME/vim-conf/zsh/interactive.zsh"
+```
+
+需要在这之前完成 Oh My Zsh（或 compinit）和 fzf 初始化；删除或注释原来单独加载自动建议/语法高亮的语句，由本模块按 fzf-tab → 自动建议 → 语法高亮的顺序加载。语法高亮保持为最后一个插件。本模块会设置 Ctrl-T 预览选项；自定义这些选项可放在 source 后面。
+
+加载顺序依据 [fzf-tab 说明](https://github.com/Aloxaf/fzf-tab#install) 与 [语法高亮安装说明](https://github.com/zsh-users/zsh-syntax-highlighting/blob/master/INSTALL.md)。

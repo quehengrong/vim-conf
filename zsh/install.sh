@@ -4,17 +4,19 @@ set -euo pipefail
 ROOT=$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd -P)
 OMZ_REV=aa66aabd6b64e90c66d9e177bcd0d8e01c0201a5
 SUGGEST_REV=85919cd1ffa7d2d5412f6d3fe437ebdbeeec4fc5
+FZF_TAB_REV=24105b15714bfec37989ed5c5b6e60f572253019
+HIGHLIGHT_REV=018091c7374aaa1ff5dd352e9c180fbe3dcdab28
 mode=${1:-}
 case "$mode" in
-  ''|--skip-packages) ;;
-  -h|--help) echo 'Usage: bash zsh/install.sh [--skip-packages]'; exit 0 ;;
+  ''|--skip-packages|--plugins-only) ;;
+  -h|--help) echo 'Usage: bash zsh/install.sh [--skip-packages|--plugins-only]'; exit 0 ;;
   *) echo "Unknown option: $mode" >&2; exit 1 ;;
 esac
 if [[ -n ${ZDOTDIR:-} && $ZDOTDIR != "$HOME" ]]; then
   echo 'Custom ZDOTDIR detected; unset it before using this HOME-based installer.' >&2
   exit 1
 fi
-if [[ $mode != --skip-packages ]]; then
+if [[ $mode != --skip-packages && $mode != --plugins-only ]]; then
   if ! command -v brew >/dev/null; then
     for brew_bin in /opt/homebrew/bin/brew /usr/local/bin/brew /home/linuxbrew/.linuxbrew/bin/brew; do
       if [[ -x $brew_bin ]]; then eval "$("$brew_bin" shellenv)"; break; fi
@@ -26,9 +28,9 @@ if [[ $mode != --skip-packages ]]; then
     SUDO=()
     if [[ $(id -u) != 0 ]]; then SUDO=(sudo); fi
     "${SUDO[@]}" apt-get update
-    "${SUDO[@]}" apt-get install -y zsh git ca-certificates fzf autojump lsd
+    "${SUDO[@]}" apt-get install -y zsh git ca-certificates fzf autojump lsd bat
   else
-    echo 'Install zsh, git, fzf, autojump and lsd using your package manager, then rerun with --skip-packages.' >&2
+    echo 'Install zsh, git, fzf, autojump, lsd and bat using your package manager, then rerun with --skip-packages.' >&2
     echo 'On macOS install Homebrew first: https://brew.sh' >&2
     exit 1
   fi
@@ -64,6 +66,20 @@ checkout https://github.com/zsh-users/zsh-autosuggestions.git \
 [[ -f $ZSH_DIR/custom/plugins/zsh-autosuggestions/zsh-autosuggestions.zsh ]] || {
   echo 'Existing autosuggestions installation is incomplete.' >&2; exit 1;
 }
+checkout https://github.com/Aloxaf/fzf-tab.git \
+  "$ZSH_DIR/custom/plugins/fzf-tab" "$FZF_TAB_REV"
+checkout https://github.com/zsh-users/zsh-syntax-highlighting.git \
+  "$ZSH_DIR/custom/plugins/zsh-syntax-highlighting" "$HIGHLIGHT_REV"
+for entry in fzf-tab/fzf-tab.plugin.zsh zsh-syntax-highlighting/zsh-syntax-highlighting.zsh; do
+  [[ -f $ZSH_DIR/custom/plugins/$entry ]] || {
+    echo "Existing plugin installation is incomplete: $entry" >&2; exit 1;
+  }
+done
+
+if [[ $mode == --plugins-only ]]; then
+  echo 'Plugins ready; configuration files have not been linked.'
+  exit 0
+fi
 
 BACKUP_DIR=''
 link_config() {

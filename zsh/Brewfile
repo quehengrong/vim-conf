@@ -5,6 +5,7 @@ brew "lsd"
 brew "bat"
 brew "chafa"
 brew "poppler"
+brew "python"
 
 if OS.mac?
   cask "font-meslo-lg-nerd-font"

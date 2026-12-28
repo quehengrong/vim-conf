@@ -28,9 +28,9 @@ if [[ $mode != --skip-packages && $mode != --plugins-only ]]; then
     SUDO=()
     if [[ $(id -u) != 0 ]]; then SUDO=(sudo); fi
     "${SUDO[@]}" apt-get update
-    "${SUDO[@]}" apt-get install -y zsh git ca-certificates file fzf autojump lsd bat chafa poppler-utils
+    "${SUDO[@]}" apt-get install -y zsh git ca-certificates file fzf autojump lsd bat chafa poppler-utils python3 python3-venv
   else
-    echo 'Install zsh, git, file, fzf, autojump, lsd, bat, chafa and Poppler using your package manager, then rerun with --skip-packages.' >&2
+    echo 'Install zsh, git, file, fzf, autojump, lsd, bat, chafa, Poppler and Python 3 with venv support, then rerun with --skip-packages.' >&2
     echo 'On macOS install Homebrew first: https://brew.sh' >&2
     exit 1
   fi
@@ -79,6 +79,12 @@ done
 if [[ $mode == --plugins-only ]]; then
   echo 'Plugins ready; configuration files have not been linked.'
   exit 0
+fi
+
+if [[ $mode != --skip-packages && $(uname -s) == Linux ]]; then
+  bash "$ROOT/install-html-preview.sh" --system-deps
+else
+  bash "$ROOT/install-html-preview.sh"
 fi
 
 BACKUP_DIR=''

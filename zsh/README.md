@@ -1,6 +1,6 @@
 # 可迁移的 Zsh 配置
 
-从当前机器实际生效的配置整理：LCARS 主题、Oh My Zsh 的 git/autojump、zsh-autosuggestions、lsd 别名、十万条共享历史、fzf-tab 补全、语法高亮及 fzf 文件预览。支持 macOS（Homebrew）及 Debian/Ubuntu（apt）；其他 Linux 可自行装依赖后运行 `--skip-packages`。
+从当前机器实际生效的配置整理：LCARS 主题、Oh My Zsh 的 git/autojump、zsh-autosuggestions、lsd 别名、十万条共享历史、fzf-tab 补全、语法高亮及 fzf 图片、PDF、HTML、JSON、CSV 预览。支持 macOS（Homebrew）及 Debian/Ubuntu（apt）；其他 Linux 可自行装依赖后运行 `--skip-packages`。
 
 ## 新机器恢复
 
@@ -15,7 +15,7 @@ exec zsh
 
 已有仓库时先确认没有未提交修改，再 `git fetch origin`、`git switch zsh`、`git pull --ff-only`，之后执行安装脚本。不要在其他配置分支的工作目录上强行切分支；需要同时使用 Neovim 分支时，请为 zsh 单独 clone 或建立 worktree。
 
-脚本通过 Brewfile 或 apt 安装 fzf、autojump、lsd、bat、chafa、poppler；apt 还会安装 zsh。macOS 使用系统 zsh。Oh My Zsh、自动建议、fzf-tab 和语法高亮插件由 Git 安装，首次安装使用脚本中固定的提交，已有安装保持原样。安装中断可重新运行。apt 可能要求 sudo 密码；较旧的发行版如无 lsd 包，请自行安装依赖，再用 `bash zsh/install.sh --skip-packages`。
+脚本通过 Brewfile 或 apt 安装 fzf、autojump、lsd、bat、chafa、poppler、Python；apt 还会安装 zsh。macOS 使用系统 zsh。Oh My Zsh、自动建议、fzf-tab 和语法高亮插件由 Git 安装，首次安装使用脚本中固定的提交，已有安装保持原样。安装中断可重新运行。apt 可能要求 sudo 密码；较旧的发行版如无 lsd 包，请自行安装依赖，再用 `bash zsh/install.sh --skip-packages`。
 
 macOS 自动安装 Meslo Nerd Font，仍需在终端设置中选中它。Linux 请在运行终端的机器上安装并选用任意 Nerd Font（SSH 场景也是本地终端）。可选：运行 `chsh -s "$(command -v zsh)"` 改默认 shell，然后重新登录；安装脚本不会修改默认 shell。
 
@@ -25,7 +25,7 @@ macOS 自动安装 Meslo Nerd Font，仍需在终端设置中选中它。Linux �
 bash zsh/install.sh --skip-packages
 ```
 
-此选项仅跳过系统包安装，仍会下载尚未安装的 Oh My Zsh 和三个插件。
+此选项仅跳过系统包安装，仍会下载尚未安装的 Oh My Zsh、三个插件及 HTML 截图运行环境。Linux 如缺少浏览器系统依赖，可运行 `bash zsh/install-html-preview.sh --system-deps`。
 
 ## 内容与操作
 
@@ -50,7 +50,9 @@ fzf 优先用官方 `fzf --zsh`，旧版本加载发行版的 shell 集成文件
 
 - `.zshrc`：通用交互配置。
 - `interactive.zsh`：五项增强、插件加载顺序与快捷键，可单独接入已有配置。
-- `preview.sh`：文本、目录、图片及 PDF 首页预览，处理带空格及特殊字符的路径。
+- `preview.sh`：按文件类型分发预览，处理带空格及特殊字符的路径。
+- `render-html.py` / `install-html-preview.sh` / `requirements-html.txt`：HTML 截图、独立运行环境和固定版本依赖。
+- `render-data.py`：仅用 Python 标准库格式化 JSON 和 CSV。
 - `themes/lcars.zsh-theme`：当前生效主题；显式加载 zsh/datetime，保证计时变量可用。
 - `install.sh`：安装依赖、自动备份和建立绝对路径软链接。
 - `Brewfile`：Homebrew 依赖清单。
@@ -115,3 +117,23 @@ Debian/Ubuntu 对应 `sudo apt-get install chafa poppler-utils`。新机器运�
 - 保留 `TERM_PROGRAM` 等终端环境变量，iTerm2 原生模式检测使用 `TERM_PROGRAM=iTerm.app`。
 
 实现参照 [fzf 图片预览示例](https://github.com/junegunn/fzf/blob/master/bin/fzf-preview.sh)、[Chafa 输出格式](https://hpjansson.org/chafa/man/) 与 [iTerm2 图片协议](https://iterm2.com/documentation-images.html)。
+
+## HTML、JSON 和 CSV
+
+这三种格式同样直接集成到 `Ctrl-T` 右侧预览，不需要改变按键习惯。
+
+**HTML**：使用独立的无界面 Chromium 渲染 1200 × 900 的首屏截图，再按图片方式显示。支持所选 HTML 同目录及子目录中的 CSS、字体和图片。JavaScript 不执行，外部网络资源不加载，因此依赖 CDN 或 JavaScript 才能生成内容的页面可能显示不完整。浏览器不使用你的日常浏览器配置。
+
+首次更新已有机器时运行：
+
+```bash
+bash zsh/install-html-preview.sh
+```
+
+新机器的主安装脚本会自动执行它。Playwright 版本固定在 `requirements-html.txt`，需要 Python 3.10 或以上版本；Python 虚拟环境及无界面 Chromium 保存在 `${XDG_DATA_HOME:-~/.local/share}/vim-conf-zsh/html-preview-venv/`。Linux 需要系统浏览器依赖时运行 `bash zsh/install-html-preview.sh --system-deps`；主安装脚本的 Linux 完整安装模式会自动处理。首次安装需下载浏览器。
+
+HTML 截图及资源依赖清单保存在与 PDF 相同的预览缓存目录，HTML、已加载的本地 CSS 或图片等文件发生变化后会重新截图。缺少运行环境或截图失败时退回 HTML 源码高亮。
+
+**JSON**：自动缩进、保留中文并使用 bat 高亮，最多显示 200 行格式化内容；超过 2 MiB 或格式无效时退回源码预览。
+
+**CSV / TSV**：首行作为表头，展示最多 50 行数据；支持带引号的逗号、多行字段、UTF-8 BOM 与 UTF-16 BOM。表格宽度适配预览窗格，过长字段会截断，隐藏的行列会提示。多行单元格用 `↵` 标识。CSV / TSV 仅需 Python 3，不依赖浏览器。

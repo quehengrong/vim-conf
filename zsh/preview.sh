@@ -35,6 +35,36 @@ preview_image() {
   file --brief -- "$image" 2>/dev/null || true
 }
 
+preview_data() {
+  local kind=$1 python_bin renderer formatted
+  python_bin=$(command -v python3 || true)
+  [[ -n $python_bin ]] || return 1
+  renderer="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd -P)/render-data.py"
+  if ! formatted=$("$python_bin" "$renderer" "$kind" "$target" 2>/dev/null); then
+    printf '%s formatting unavailable; showing source.\n\n' "$kind"
+    return 1
+  fi
+  if [[ $kind == json ]] && command -v bat >/dev/null 2>&1; then
+    printf '%s\n' "$formatted" | bat --language=json --style=plain --color=always --paging=never
+  elif [[ $kind == json ]] && command -v batcat >/dev/null 2>&1; then
+    printf '%s\n' "$formatted" | batcat --language=json --style=plain --color=always --paging=never
+  else
+    printf '%s\n' "$formatted"
+  fi
+}
+
+preview_html() {
+  local runtime renderer image
+  runtime="${XDG_DATA_HOME:-$HOME/.local/share}/vim-conf-zsh/html-preview-venv/bin/python"
+  renderer="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd -P)/render-html.py"
+  if [[ -x $runtime ]] && image=$("$runtime" "$renderer" "$target" 2>/dev/null) && [[ -s $image ]]; then
+    preview_image "$image"
+    return 0
+  fi
+  printf 'HTML source preview (install screenshot support with zsh/install-html-preview.sh)\n\n'
+  return 1
+}
+
 preview_pdf() {
   local metadata key cache_dir render_dir
   if command -v pdftoppm >/dev/null 2>&1 && command -v chafa >/dev/null 2>&1; then
@@ -79,9 +109,18 @@ if [[ -d $target ]]; then
   fi
 elif [[ -f $target && -r $target ]]; then
   mime=$(file --brief --dereference --mime-type -- "$target" 2>/dev/null || true)
+  # CSV and small JSON files are often detected as text/plain.
+  case "$target" in
+    *.[cC][sS][vV]|*.[tT][sS][vV]) mime=text/csv ;;
+    *.[jJ][sS][oO][nN]) mime=application/json ;;
+    *.[hH][tT][mM][lL]|*.[hH][tT][mM]) mime=text/html ;;
+  esac
   case "$mime" in
     image/*) preview_image "$target"; exit 0 ;;
     application/pdf) preview_pdf; exit 0 ;;
+    text/html|application/xhtml+xml) if preview_html; then exit 0; fi ;;
+    application/json|application/ld+json) if preview_data json; then exit 0; fi ;;
+    text/csv|text/tab-separated-values) if preview_data csv; then exit 0; fi ;;
     application/octet-stream|application/zip|application/x-executable|application/x-mach-binary)
       file --brief -- "$target"; exit 0 ;;
   esac

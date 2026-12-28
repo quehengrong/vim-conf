@@ -1,5 +1,9 @@
 # vim-conf
 
+## Zsh 环境恢复
+
+`zsh` 分支提供当前通用 Zsh 配置、LCARS 主题、插件依赖和可重复执行的安装脚本。新机器按 [zsh/README.md](zsh/README.md) 操作，agent 请同时读取 [zsh/AGENTS.md](zsh/AGENTS.md)。
+
 个人 **Vim** 配置仓库，克隆后按 README 操作即可在另一台机器上复用同一套配置。
 
 > 注意：本仓库只保存“你自己的配置文件”，第三方框架和插件（vim-plug、coc 扩展等）仍需要在目标机器上安装，README 已给出对应命令。

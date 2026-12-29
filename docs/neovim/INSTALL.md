@@ -61,15 +61,15 @@ return {
 
 默认从 PATH 查找 clangd；本机已有 `~/.local/bin/clangd`，不重复下载。项目优先提供真实 `compile_commands.json` 与 `.clangd`；编辑器不会为大型项目自动跑构建。Python 使用项目环境，必要时填写 `python` 或按项目配置 server。
 
-## Claude / Codex
+## Codex / Pi CLI 与 ACP
 
-`空格 aa` 默认在右侧打开 Codex CLI，`空格 ac` 打开 Claude CLI。`空格 aA` 打开 ACP agent 面板（默认 Codex），`空格 ap` 选 ACP provider 并创建独立会话，`空格 al` 返回已有 ACP 会话。Claude/Codex 都需要各自有效的认证或服务配置。已有 CLI 能用不代表 ACP 一定能用；两者启动环境与 provider 行为可能不同。
+`空格 aa` 默认在右侧打开 Codex CLI，`空格 ap` 打开 Pi CLI。`空格 aA` 打开 ACP agent 面板（默认 Codex），`空格 aP`（大写 P）选 ACP provider 并创建独立会话，`空格 al` 返回已有 ACP 会话。Codex / Pi CLI 和各 ACP provider 都需要各自有效的认证或服务配置。已有 CLI 能用不代表 ACP 一定能用；两者启动环境与 provider 行为可能不同。
 
-`空格 ap` 刻意使用新会话，避免把 Claude 的会话身份误当 Codex 会话；旧会话仍可从项目会话列表返回。跨项目建议新 tab 或独立 Neovim 进程。包装层按项目根维护会话，切换项目后创建或找回对应会话，不使用插件默认的“最近任意会话”回退。
+`空格 aP` 刻意使用新会话，避免把 Claude 的会话身份误当 Codex 会话；旧会话仍可从项目会话列表返回。跨项目建议新 tab 或独立 Neovim 进程。包装层按项目根维护会话，切换项目后创建或找回对应会话，不使用插件默认的“最近任意会话”回退。
 
-首次连接需要登录时，在自己的终端完成 provider 文档要求的认证，随后重试。没有启用 bypass/自动批准模式。插件面板中按当前 provider 的审批提示操作；`空格 ax` 取消生成。`空格 ac/ao` 分别在右侧约 40% 宽度的分屏中打开 Claude/Codex 官方 CLI，重复快捷键可隐藏或恢复，保留运行中的进程。
+首次连接需要登录时，在自己的终端完成 provider 文档要求的认证，随后重试。没有启用 bypass/自动批准模式。插件面板中按当前 provider 的审批提示操作；`空格 ax` 取消生成。`空格 ap/ao` 分别在右侧约 40% 宽度的分屏中打开 Pi/Codex CLI，重复快捷键可隐藏或恢复，保留运行中的进程。Pi 需要 `pi` 可执行文件在 PATH 中，`:NeoHealth` 会显示其路径；本机已安装的 Pi 可直接复用。原 `空格 ac` 绑定已移除。
 
-CLI 初始化完成后，可回到代码选中文本，按 `空格 as` 加到 Codex CLI 的输入草稿，或 `空格 aS` 加到 Claude CLI。代码附带路径、行号和未保存状态，追加后可继续输入要求，手动 Enter 才提交。原 ACP 选区入口改为 `空格 av`。
+CLI 初始化完成后，可回到代码选中文本，按 `空格 as` 加到 Codex CLI 的输入草稿，或 `空格 aS` 加到 Pi CLI。代码附带路径、行号和未保存状态，追加后可继续输入要求，手动 Enter 才提交。原 ACP 选区入口改为 `空格 av`。
 
 代理只写入忽略的本机覆盖文件或已有环境变量，不复制 Zed 端口配置到公共配置。若从本机 SSH 到服务器，`127.0.0.1` 指的是服务器；自行确认服务实际可达。
 

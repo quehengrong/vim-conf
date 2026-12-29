@@ -1,17 +1,21 @@
 """Check selection framing against real PTYs, without invoking a model."""
 import os
 from pathlib import Path
+import shutil
 import subprocess
 import tempfile
 
 source = Path(__file__).resolve().parents[2]
+launcher = Path.home() / '.local/bin/nvim-zed'
+editor = str(launcher) if launcher.is_file() else shutil.which('nvim')
+assert editor, 'Neovim is required for CLI tests'
 with tempfile.TemporaryDirectory(prefix='neo-vim-cli-') as directory:
-    base = Path(directory)
+    base = Path(directory).resolve()
     tools = base / 'bin'
     tools.mkdir()
-    for tool in ('codex', 'claude'):
+    for tool in ('codex', 'pi'):
         executable = tools / tool
-        executable.write_text('''#!/usr/bin/python3
+        executable.write_text('''#!/usr/bin/env python3
 import os
 from pathlib import Path
 import sys
@@ -32,6 +36,6 @@ with open(Path.cwd() / (Path(sys.argv[0]).name + '.paste'), 'ab', buffering=0) a
         (root / 'CMakeLists.txt').write_text('project(selection_probe)\n')
         (root / 'sample with spaces.cpp').write_text('original disk content\n')
     subprocess.run(
-        [str(Path.home() / '.local/bin/nvim-zed'), '--headless', '+luafile tests/neovim/cli.lua'],
+        [editor, '--headless', '+luafile tests/neovim/cli.lua'],
         cwd=source, env=dict(os.environ, NEO_CLI_TEST_BASE=str(base)), check=True, timeout=20,
     )

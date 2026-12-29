@@ -1,7 +1,7 @@
 local M = {}
 function M.check()
   vim.health.start('Neovim workspace')
-  for _, exe in ipairs({ 'git', 'rg', 'fd', 'clangd', 'lazygit', 'tree-sitter', 'claude-agent-acp', 'codex-acp' }) do
+  for _, exe in ipairs({ 'git', 'rg', 'fd', 'clangd', 'lazygit', 'tree-sitter', 'codex', 'pi', 'claude-agent-acp', 'codex-acp' }) do
     local path = vim.fn.exepath(exe)
     if path ~= '' then vim.health.ok(exe .. ': ' .. path)
     else vim.health.warn(exe .. ' missing; see docs/neovim/INSTALL.md') end
@@ -12,7 +12,7 @@ function M.show()
   local lines = { 'Neovim ' .. tostring(vim.version()), 'Theme: ' .. tostring(vim.g.colors_name),
     'Config: ' .. vim.fn.stdpath('config'), 'Workspace: ' .. require('config.root').get() }
   for _, exe in ipairs({ 'git', 'rg', 'fd', 'node', 'clangd', 'pyright-langserver', 'typescript-language-server',
-    'vscode-json-language-server', 'lua-language-server', 'lazygit', 'tree-sitter', 'claude', 'codex', 'claude-agent-acp', 'codex-acp' }) do
+    'vscode-json-language-server', 'lua-language-server', 'lazygit', 'tree-sitter', 'pi', 'codex', 'claude-agent-acp', 'codex-acp' }) do
     local path = vim.fn.exepath(exe)
     lines[#lines + 1] = exe .. ': ' .. (path ~= '' and path or 'MISSING')
   end

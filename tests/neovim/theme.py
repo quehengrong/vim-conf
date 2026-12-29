@@ -45,6 +45,11 @@ for _, entry in ipairs(require('config.theme_catalog')) do
   assert(vim.wait(120000, function() return theme.installing == nil end, 30), 'Install timed out')
   assert(vim.g.colors_name and vim.g.colors_name ~= previous, 'Theme did not activate: ' .. entry.id)
   assert(theme.selected() == entry.scheme, 'Theme was not remembered: ' .. entry.id)
+  if entry.background then assert(vim.o.background == entry.background, 'Incorrect theme background') end
+  if entry.id == 'solarized-light' then
+    assert(vim.api.nvim_get_hl(0, { name = 'Normal', link = false }).bg == 0xfdf6e3,
+      'Solarized Light palette was not applied')
+  end
   local plugin
   for _, item in ipairs(require('lazy').plugins()) do
     if item.name == entry.plugin then plugin = item end
@@ -62,7 +67,8 @@ lazy.install = function() error('simulated download failure') end
 assert(theme.install('tokyonight', { show = false }) == false)
 lazy.install, lazy.plugins = original, plugins
 assert(theme.installing == nil and theme.selected() == chosen and vim.g.colors_name == active)
-vim.fn.writefile({ vim.json.encode({ ok = true, selected = chosen, active = active }) }, vim.env.THEME_ROOT .. '/result.json')
+vim.fn.writefile({ vim.json.encode({ ok = true, selected = chosen, active = active,
+  background = vim.o.background }) }, vim.env.THEME_ROOT .. '/result.json')
 ''')
     env = dict(os.environ, THEME_REPO=str(repo), THEME_DATA=str(data), THEME_ROOT=str(root),
                XDG_STATE_HOME=str(root / 'state'), XDG_CACHE_HOME=str(root / 'cache'))
@@ -75,7 +81,9 @@ vim.fn.writefile({ vim.json.encode({ ok = true, selected = chosen, active = acti
     report = json.loads((root / 'result.json').read_text())
     assert report['ok']
     env['THEME_EXPECTED'] = report['active']
-    run('+lua assert(vim.g.colors_name == vim.env.THEME_EXPECTED, "Theme lost after restart")')
+    env['THEME_BACKGROUND'] = report['background']
+    run('+lua assert(vim.g.colors_name == vim.env.THEME_EXPECTED, "Theme lost after restart"); '
+        'assert(vim.o.background == vim.env.THEME_BACKGROUND, "Theme background lost after restart")')
     run('+lua Snacks = { picker = { colorschemes = function() '
         'local names = vim.fn.getcompletion("", "color"); '
         'for _, theme in ipairs(require("config.theme_catalog")) do '

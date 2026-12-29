@@ -30,7 +30,7 @@ Leader 为空格。以下是实际配置；Ctrl-Shift、Ctrl-Tab、Ctrl-/ 默认
 
 默认使用 Catppuccin Mocha，保留 Dracula 作为备选。在普通模式按 `空格 ut` 打开主题选择器，输入名称过滤，用方向键或 Ctrl-n/p 选择并实时预览，Enter 确认；Esc 取消选择器时恢复原主题（若先退出输入模式，再按 Esc 关闭）。选择器只列出已安装或 Neovim 自带的主题。
 
-需要新主题时，按 `空格 uT`（大写 T）或执行 `:NeoThemeInstall`，从 TokyoNight、Gruvbox、Kanagawa、Rosé Pine 中选择。下载由 lazy.nvim 完成，安装后立即切换并记住选择；取消选择不改变当前主题，下载失败也不会覆盖原偏好。
+需要新主题时，按 `空格 uT`（大写 T）或执行 `:NeoThemeInstall`，从 TokyoNight、Gruvbox、Kanagawa、Rosé Pine、Monokai Pro、Solarized Light 中选择。下载由 lazy.nvim 完成，安装后立即切换并记住选择；取消选择不改变当前主题，下载失败也不会覆盖原偏好。
 
 通过选择器确认的主题会保存到 `~/.local/state/nvim-zed/theme.json`，重新打开 `vim` 后仍然生效。状态栏自动跟随当前主题配色，本机主题偏好不写入 Git。
 
@@ -47,6 +47,12 @@ Leader 为空格。以下是实际配置；Ctrl-Shift、Ctrl-Tab、Ctrl-/ 默认
 | `:NeoThemeInstall gruvbox` | 下载并切换到 Gruvbox |
 | `:NeoThemeInstall kanagawa` | 下载并切换到 Kanagawa Wave |
 | `:NeoThemeInstall rose-pine` | 下载并切换到 Rosé Pine Main |
+| `:NeoThemeInstall monokai-pro` | 下载并切换到 Monokai Pro |
+| `:NeoThemeInstall solarized-light` | 下载并切换到 Solarized Light |
+| `:NeoTheme monokai-pro` | 切换已安装的 Monokai Pro |
+| `:NeoTheme solarized-light` | 切换已安装的 Solarized Light，自动设置浅色背景 |
+
+`solarized-light` 是独立的浅色入口，选择器确认后会连同浅色模式一起在重启后恢复；切回 Monokai Pro 会恢复深色模式。
 
 新增主题的固定提交集中在 `nvim/lua/config/theme_catalog.lua`，也作为 lazy.nvim 插件声明加载。平时启动不自动下载缺失主题；`:NeoThemeInstall` 只安装选中的主题，不更新其他插件。完整新机安装脚本的插件安装步骤会安装已声明的主题。安装后的其他配色变体可通过 `空格 ut` 或 `:NeoTheme` 选择。候选列表暂不支持在线搜索整个 GitHub；扩展候选可在该清单添加主题仓库和配色名。
 

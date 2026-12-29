@@ -109,6 +109,19 @@ function M.pick()
 end
 
 function M.setup()
+  local backgrounds = {}
+  for _, theme in ipairs(catalog) do backgrounds[theme.scheme] = theme.background end
+  vim.api.nvim_create_autocmd('ColorSchemePre', {
+    group = vim.api.nvim_create_augroup('NeoThemeBackground', { clear = true }),
+    callback = function(event)
+      local background = backgrounds[event.match]
+      if background and vim.o.background ~= background then
+        -- Avoid reloading the old theme while its background option is changing.
+        vim.g.colors_name = nil
+        vim.o.background = background
+      end
+    end,
+  })
   if not M.apply(M.selected(), false) then M.apply(M.default, false) end
   vim.api.nvim_create_user_command('NeoTheme', function(opts)
     if opts.args == '' then M.pick() else M.apply(opts.args, true) end

@@ -5,7 +5,7 @@
 | 组件 | 本机版本 / 处理 |
 | --- | --- |
 | Neovim | 0.12.6，在用户目录从 v0.12.6 源码编译 |
-| 主题 | 默认 Catppuccin Mocha，保留 Dracula；支持 `:NeoThemeInstall` 下载四组额外主题，固定提交见 `theme_catalog.lua` |
+| 主题 | 默认 Catppuccin Mocha，保留 Dracula；支持 `:NeoThemeInstall` 下载六组额外主题，固定提交见 `theme_catalog.lua` |
 | 插件 | 基础插件确切提交见 [lazy-lock.json](../../nvim/lazy-lock.json)，额外主题固定提交见 `nvim/lua/config/theme_catalog.lua` |
 | 代码阅读辅助 | nvim-treesitter-context、aerial.nvim，使用现有 parser/LSP 并跟随主题 |
 | Tree-sitter CLI | 0.26.1，从对应 tag 的 crates/cli 编译 |

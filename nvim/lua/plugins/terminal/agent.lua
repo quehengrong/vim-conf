@@ -18,5 +18,7 @@ return {
     { '<leader>ax', function() require('agentic').stop_generation() end, desc = 'Cancel agent generation' },
     { '<leader>ap', function() require('config.agent').terminal('pi') end, desc = 'Toggle Pi CLI (right pane)' },
     { '<leader>ao', function() require('config.agent').terminal('codex') end, desc = 'Codex CLI fallback' },
+    { '<M-p>', function() require('config.agent').terminal('pi') end, mode = { 'n', 't' }, desc = 'Toggle Pi CLI (right pane)' },
+    { '<M-o>', function() require('config.agent').terminal('codex') end, mode = { 'n', 't' }, desc = 'Toggle Codex CLI (right pane)' },
   } },
 }

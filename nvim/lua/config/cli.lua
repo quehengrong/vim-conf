@@ -1,7 +1,27 @@
 local M = {}
 
+local function nav(dir)
+  return '<C-\\><C-n><Cmd>TmuxNavigate' .. dir .. '<CR>'
+end
+
 local function options(cwd)
-  return { cwd = cwd, win = { position = 'right', relative = 'editor', width = 0.4 } }
+  return {
+    cwd = cwd,
+    win = {
+      position = 'right',
+      relative = 'editor',
+      width = 0.4,
+      keys = {
+        -- Keep <Esc> dedicated to Pi/Codex (cancel generation / close dialogs).
+        term_normal = false,
+        exit_normal = { '<C-\\>', '<C-\\><C-n>', mode = 't', expr = true, desc = 'Terminal normal mode' },
+        nav_h = { '<C-h>', nav('Left'), mode = 't', expr = true, desc = 'Navigate Left' },
+        nav_j = { '<C-j>', nav('Down'), mode = 't', expr = true, desc = 'Navigate Down' },
+        nav_k = { '<C-k>', nav('Up'), mode = 't', expr = true, desc = 'Navigate Up' },
+        nav_l = { '<C-l>', nav('Right'), mode = 't', expr = true, desc = 'Navigate Right' },
+      },
+    },
+  }
 end
 
 local function available(tool)
@@ -13,7 +33,9 @@ function M.toggle(tool)
   if not available(tool) then return end
   local terminal = vim.b.snacks_terminal
   local cwd = terminal and terminal.cwd or require('config.root').get()
-  return Snacks.terminal({ tool }, options(cwd))
+  local win = Snacks.terminal({ tool }, options(cwd))
+  if win and not win:win_valid() then vim.cmd.stopinsert() end
+  return win
 end
 
 -- Read the actual buffer selection without yanking or touching the clipboard.

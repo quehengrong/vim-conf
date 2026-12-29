@@ -84,6 +84,17 @@ local function run()
   check(pi:win_valid() and vim.b[pi.buf].terminal_job_id == pi_job, 'Leader ap restores the same Pi process')
   check(received(root .. '/pi.paste') == '\27[200~' .. expected .. '\27[201~', 'Toggling Pi does not send input')
 
+  -- Terminal-mode ergonomics: <Esc> stays with CLI, <C-\> exits to Normal, <C-h/j/k/l> navigate, <M-p>/<M-o> toggle.
+  api.nvim_set_current_win(pi.win)
+  check(vim.fn.maparg('<Esc>', 't') == '', 'Double-Esc terminal normal mapping is disabled in CLI pane')
+  for _, lhs in ipairs({ '<C-\\>', '<C-h>', '<C-j>', '<C-k>', '<C-l>' }) do
+    check(vim.fn.maparg(lhs, 't') ~= '', 'CLI pane maps ' .. lhs .. ' in terminal mode')
+  end
+  for _, lhs in ipairs({ '<M-p>', '<M-o>' }) do
+    check(vim.fn.maparg(lhs, 'n') ~= '' and vim.fn.maparg(lhs, 't') ~= '', lhs .. ' mapped in normal and terminal modes')
+  end
+  api.nvim_set_current_win(source_win)
+
   api.nvim_set_current_win(source_win)
   vim.cmd.edit(vim.fn.fnameescape(base .. '/project two/sample with spaces.cpp'))
   select('V', { 1, 0 }, { 1, 0 })

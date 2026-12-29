@@ -50,6 +50,7 @@ exports.run = async function () {
     check(loaded.includes('vim-surround') && loaded.includes('nvim-treesitter-textobjects'), 'Editing and structure plugins loaded');
     check(await lua('return not package.loaded["config.options"] and not package.loaded["config.autocmds"] and not package.loaded["config.keymaps"]'), 'Terminal options and mappings excluded');
     check(await lua('return #vim.lsp.get_clients() == 0 and not vim.treesitter.highlighter.active[vim.api.nvim_get_current_buf()]'), 'No Neovim LSP or Treesitter highlighter');
+    await vscode.extensions.getExtension('ChaitanyaShahare.lazygit').activate();
     const commands = new Set(await vscode.commands.getCommands(true));
     const mapped = await lua('return require("config.vscode").commands');
     const missing = Object.values(mapped).filter(c => !commands.has(c));
@@ -178,11 +179,78 @@ exports.run = async function () {
       return ok and #result == 0
     `), 'Missing parser is handled without an error');
 
+    // Isolate context routing from authentication and the Codex webview.
+    // These handlers only record the document/selection; no request is sent.
+    const codexCalls = [];
+    const contextDocument = vscode.window.activeTextEditor.document;
+    const unchanged = contextDocument.getText();
+    const codexCommands = ['chatgpt.addToThread', 'chatgpt.addFileToThread', 'chatgpt.openSidebar'];
+    const contextHandlers = codexCommands.map(command => vscode.commands.registerCommand(command, () => {
+      const active = vscode.window.activeTextEditor;
+      codexCalls.push({ command, uri: active.document.uri.toString(), text: active.document.getText(active.selection) });
+    }));
+    try {
+      await cursor(0, 3);
+      await send('v2l as');
+      await until(() => codexCalls.length === 1, 'Codex selection route');
+      check(codexCalls[0].command === 'chatgpt.addToThread' && codexCalls[0].text === '中文😀', 'Leader as passes the exact Unicode visual selection');
+      await send('<Esc>');
+      await send(' af');
+      await until(() => codexCalls.length === 2, 'Codex file route');
+      check(codexCalls[1].command === 'chatgpt.addFileToThread' && codexCalls[1].uri === contextDocument.uri.toString(), 'Leader af targets the current document URI');
+      check(contextDocument.getText() === unchanged && codexCalls.every(c => codexCommands.includes(c.command)), 'Agent bindings only route context and leave source text unchanged');
+    } finally {
+      contextHandlers.forEach(handler => handler.dispose());
+    }
+
     await send(' ff');
     await sleep(300);
     await vscode.commands.executeCommand('workbench.action.closeQuickOpen');
     check(true, 'Leader file search executes');
     await send('<Esc>');
+
+    // Dispatch real renderer key events: Neovim cannot receive keys in Explorer.
+    const targets = await (await fetch('http://127.0.0.1:' + process.env.NEO_VSCODE_DEBUG_PORT + '/json/list')).json();
+    const target = targets.find(t => t.type === 'page' && t.url.includes('workbench'));
+    assert.ok(target, 'VS Code renderer target');
+    const ws = new WebSocket(target.webSocketDebuggerUrl);
+    await new Promise((resolve, reject) => { ws.onopen = resolve; ws.onerror = reject; });
+    let sequence = 0;
+    const pending = new Map();
+    ws.onmessage = event => {
+      const message = JSON.parse(event.data);
+      if (pending.has(message.id)) {
+        const { resolve, reject } = pending.get(message.id);
+        pending.delete(message.id);
+        if (message.error) reject(new Error(JSON.stringify(message.error)));
+        else resolve(message.result);
+      }
+    };
+    const cdp = (method, params = {}) => new Promise((resolve, reject) => {
+      const id = ++sequence;
+      pending.set(id, { resolve, reject });
+      ws.send(JSON.stringify({ id, method, params }));
+    });
+    const ui = async () => {
+      const result = await cdp('Runtime.evaluate', { expression: `({
+        visible: !!document.querySelector('.part.sidebar')?.offsetWidth,
+        focused: !!document.activeElement?.closest('.part.sidebar')
+      })`, returnByValue: true });
+      return result.result.value;
+    };
+    await vscode.commands.executeCommand('workbench.action.closeSidebar');
+    await vscode.commands.executeCommand('workbench.action.focusActiveEditorGroup');
+    await send(' e');
+    await until(async () => { const state = await ui(); return state.visible && state.focused; }, 'Explorer opened and focused');
+    check(true, 'Leader e opens and focuses Explorer');
+    for (const [key, code, keycode] of [[' ', 'Space', 32], ['e', 'KeyE', 69]]) {
+      await cdp('Input.dispatchKeyEvent', { type: 'keyDown', key, code, windowsVirtualKeyCode: keycode, text: key });
+      await cdp('Input.dispatchKeyEvent', { type: 'keyUp', key, code, windowsVirtualKeyCode: keycode });
+      await sleep(80);
+    }
+    await until(async () => { const state = await ui(); return !state.visible && !state.focused; }, 'Explorer chord closes sidebar and returns focus');
+    check(true, 'Native space e route closes Explorer and restores editor focus');
+    ws.close();
     await vscode.commands.executeCommand('workbench.action.revertAndCloseActiveEditor');
     if (report) fs.writeFileSync(report, JSON.stringify({ passed: results.length, checks: results }, null, 2));
     console.log('PASS VS Code integration: ' + results.length + ' checks');

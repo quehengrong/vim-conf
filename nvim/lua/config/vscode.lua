@@ -31,7 +31,7 @@ local commands = {
   ['<leader>wj'] = 'workbench.action.focusBelowGroup',
   ['<leader>wk'] = 'workbench.action.focusAboveGroup',
   ['<leader>wl'] = 'workbench.action.focusRightGroup',
-  ['<leader>gg'] = 'workbench.view.scm',
+  ['<leader>gg'] = 'lazygit.openLazygit',
   ['[c'] = 'workbench.action.editor.previousChange',
   [']c'] = 'workbench.action.editor.nextChange',
   ['<leader>gd'] = 'git.viewChanges',
@@ -49,6 +49,7 @@ end
 vim.keymap.set('x', '<leader>=', function()
   require('vscode').action('editor.action.formatSelection')
 end, { silent = true, desc = 'Format selection' })
+require('config.vscode_agent').setup()
 
 -- Native definition navigation records origin and target in VS Code history.
 -- Visual/operator motions must finish inside Neovim instead.

@@ -1,0 +1,44 @@
+[
+  {
+    "key": "space e",
+    "command": "workbench.action.closeSidebar",
+    "when": "explorerViewletFocus && !inputFocus"
+  },
+  {
+    "key": "cmd+shift+a",
+    "command": "chatgpt.openSidebar",
+    "when": "(!sideBarVisible || activeViewlet != 'workbench.view.extension.codexViewContainer') && (!auxiliaryBarVisible || activeAuxiliary != 'workbench.view.extension.codexSecondaryViewContainer')"
+  },
+  {
+    "key": "cmd+shift+a",
+    "command": "workbench.action.closeSidebar",
+    "when": "sideBarVisible && activeViewlet == 'workbench.view.extension.codexViewContainer'"
+  },
+  {
+    "key": "cmd+shift+a",
+    "command": "workbench.action.closeAuxiliaryBar",
+    "when": "auxiliaryBarVisible && activeAuxiliary == 'workbench.view.extension.codexSecondaryViewContainer'"
+  },
+  {
+    "key": "ctrl+v",
+    "command": "runCommands",
+    "args": {
+      "commands": [
+        "workbench.action.newGroupRight",
+        "explorer.openAndPassFocus"
+      ]
+    },
+    "when": "filesExplorerFocus && !inputFocus && !explorerResourceIsFolder"
+  },
+  {
+    "key": "ctrl+s",
+    "command": "runCommands",
+    "args": {
+      "commands": [
+        "workbench.action.newGroupBelow",
+        "explorer.openAndPassFocus"
+      ]
+    },
+    "when": "filesExplorerFocus && !inputFocus && !explorerResourceIsFolder"
+  }
+]

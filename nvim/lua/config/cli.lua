@@ -1,5 +1,14 @@
 local M = {}
 
+local COMMANDS = {
+  pi = { 'pi', '--tui-mode', 'regular' },
+  codex = { 'codex', '--no-alt-screen' },
+}
+
+function M.command(tool)
+  return COMMANDS[tool] or { tool }
+end
+
 local function nav(dir)
   return '<C-\\><C-n><Cmd>TmuxNavigate' .. dir .. '<CR>'
 end
@@ -33,7 +42,7 @@ function M.toggle(tool)
   if not available(tool) then return end
   local terminal = vim.b.snacks_terminal
   local cwd = terminal and terminal.cwd or require('config.root').get()
-  local win = Snacks.terminal({ tool }, options(cwd))
+  local win = Snacks.terminal(M.command(tool), options(cwd))
   if win and not win:win_valid() then vim.cmd.stopinsert() end
   return win
 end
@@ -74,7 +83,7 @@ function M.send_selection(tool)
   local selection = M.selection()
   if not selection then return end
   vim.cmd.normal({ args = { '\27' }, bang = true })
-  local terminal, created = Snacks.terminal.get({ tool }, options(selection.cwd))
+  local terminal, created = Snacks.terminal.get(M.command(tool), options(selection.cwd))
   if not terminal then return end
   terminal:show():focus()
   vim.cmd.startinsert()

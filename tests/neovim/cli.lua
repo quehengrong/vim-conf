@@ -45,7 +45,9 @@ local function run()
   local output = root .. '/codex.paste'
   local framed = '\27[200~' .. expected .. '\27[201~'
   check(vim.wait(4000, function() return received(output) == framed end, 20), 'Codex receives one bracketed paste without Enter')
-  local terminal = Snacks.terminal.get({ 'codex' }, { cwd = root, create = false })
+  check(vim.deep_equal(cli.command('codex'), { 'codex', '--no-alt-screen' }), 'Codex disables alternate screen for scrollback')
+  check(vim.deep_equal(cli.command('pi'), { 'pi', '--tui-mode', 'regular' }), 'Pi uses regular TUI mode for scrollback')
+  local terminal = Snacks.terminal.get(cli.command('codex'), { cwd = root, create = false })
   check(terminal and terminal:win_valid(), 'CLI stays visible after sending')
   local job = vim.b[terminal.buf].terminal_job_id
   check(vim.fn.getreg('0') == reg, 'Yank register unchanged')
@@ -70,7 +72,7 @@ local function run()
   check(vim.fn.maparg(' ac', 'n') == '', 'Claude CLI shortcut removed')
   check(vim.fn.maparg(' aP', 'n') ~= '', 'ACP provider chooser available on uppercase P')
 
-  local pi = Snacks.terminal.get({ 'pi' }, { cwd = root, create = false })
+  local pi = Snacks.terminal.get(cli.command('pi'), { cwd = root, create = false })
   check(pi and pi:win_valid(), 'Pi uses a visible terminal pane')
   local pi_job = vim.b[pi.buf].terminal_job_id
   check(pi.opts.position == 'right', 'Pi opens in the right pane')
@@ -105,7 +107,7 @@ local function run()
   api.nvim_set_current_win(source_win)
   vim.cmd.normal({ args = { ' ap' } })
   vim.cmd.stopinsert()
-  local other_pi = Snacks.terminal.get({ 'pi' }, { cwd = base .. '/project two', create = false })
+  local other_pi = Snacks.terminal.get(cli.command('pi'), { cwd = base .. '/project two', create = false })
   check(other_pi and other_pi:win_valid(), 'Leader ap opens Pi in the current project')
   check(vim.b[other_pi.buf].terminal_job_id ~= pi_job, 'Pi sessions are isolated by project')
   vim.cmd.stopinsert()

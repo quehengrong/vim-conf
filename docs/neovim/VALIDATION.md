@@ -68,3 +68,9 @@ git diff --check
 Git/LSP 测试使用临时仓库或目录，不操作业务 index 或构建。ACP/界面检查会创建空 agent 会话、添加选区，但不发送 prompt。原生 `vim` 继续使用原配置。
 
 安装、编译、初始插件和 parser 日志保存在本机 `~/.cache/neo-vim-install/`；包含宿主路径的原始日志不提交到仓库。
+
+主题下载与持久化验证（需要 GitHub 网络访问，使用临时插件、状态和锁文件，不改当前主题偏好）：
+
+```bash
+python3 tests/neovim/theme.py
+```

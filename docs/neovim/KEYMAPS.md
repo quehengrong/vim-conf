@@ -21,6 +21,7 @@ Leader 为空格。以下是实际配置；Ctrl-Shift、Ctrl-Tab、Ctrl-/ 默认
 | 终端 | `空格 tt` |
 | 搜索快捷键 | `空格 ?` |
 | 主题选择器（预览并记住选择） | `空格 ut` |
+| 下载并切换主题 | `空格 uT` / `:NeoThemeInstall` |
 | 显示搜索根与 LSP 根 | `空格 wr`、`:NeoRoot` |
 
 `:NeoRoot /path` 为当前 tab 覆盖搜索根；`:NeoRootReset` 清除。Git diff 始终按实际文件所属 worktree 计算，避免把搜索根覆盖误用于 Git 操作。
@@ -28,6 +29,8 @@ Leader 为空格。以下是实际配置；Ctrl-Shift、Ctrl-Tab、Ctrl-/ 默认
 ## 快速更换主题
 
 默认使用 Catppuccin Mocha，保留 Dracula 作为备选。在普通模式按 `空格 ut` 打开主题选择器，输入名称过滤，用方向键或 Ctrl-n/p 选择并实时预览，Enter 确认；Esc 取消选择器时恢复原主题（若先退出输入模式，再按 Esc 关闭）。选择器只列出已安装或 Neovim 自带的主题。
+
+需要新主题时，按 `空格 uT`（大写 T）或执行 `:NeoThemeInstall`，从 TokyoNight、Gruvbox、Kanagawa、Rosé Pine 中选择。下载由 lazy.nvim 完成，安装后立即切换并记住选择；取消选择不改变当前主题，下载失败也不会覆盖原偏好。
 
 通过选择器确认的主题会保存到 `~/.local/state/nvim-zed/theme.json`，重新打开 `vim` 后仍然生效。状态栏自动跟随当前主题配色，本机主题偏好不写入 Git。
 
@@ -40,6 +43,12 @@ Leader 为空格。以下是实际配置；Ctrl-Shift、Ctrl-Tab、Ctrl-/ 默认
 | `:NeoTheme catppuccin-frappe` | 深色 Frappé |
 | `:NeoTheme catppuccin-latte` | 浅色 Latte |
 | `:NeoTheme dracula` | 切回 Dracula |
+| `:NeoThemeInstall tokyonight` | 下载并切换到 TokyoNight Night |
+| `:NeoThemeInstall gruvbox` | 下载并切换到 Gruvbox |
+| `:NeoThemeInstall kanagawa` | 下载并切换到 Kanagawa Wave |
+| `:NeoThemeInstall rose-pine` | 下载并切换到 Rosé Pine Main |
+
+新增主题的固定提交集中在 `nvim/lua/config/theme_catalog.lua`，也作为 lazy.nvim 插件声明加载。平时启动不自动下载缺失主题；`:NeoThemeInstall` 只安装选中的主题，不更新其他插件。完整新机安装脚本的插件安装步骤会安装已声明的主题。安装后的其他配色变体可通过 `空格 ut` 或 `:NeoTheme` 选择。候选列表暂不支持在线搜索整个 GitHub；扩展候选可在该清单添加主题仓库和配色名。
 
 原生 `:colorscheme 名称` 仍可使用，但只影响当前进程；需要重启后保留时使用 `:NeoTheme 名称` 或主题选择器。安装其他主题插件后，会出现在选择器中。
 
